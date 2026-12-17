@@ -90,11 +90,11 @@ footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:.9rem}
 const CONFIG = {
   etiqueta: "Serie original · Nuestra historia",
   titulo: "Te amo mucho",
-  fechaInicio: "2023-09-14T00:00:00",   // desde cuándo están juntos (AAAA-MM-DDTHH:MM:SS)
+  fechaInicio: "2023-02-14T00:00:00",   // desde cuándo están juntos (AAAA-MM-DDTHH:MM:SS)
   descripcion: "Si el amor fuera una canción, tú serías mi melodía favorita. Aquí guardé 24 momentos para que nunca se me olvide cuánto te quiero.",
   pie: "Hecho con amor, para ti.",
   musica: "rtOvBOTyX00",   // ID del video de YouTube (lo que va después de youtu.be/). Déjalo "" para quitar la música.
-  portada: "",   // opcional: foto de fondo distinta, ej. "Fotos/portada.jpg". Si lo dejas vacío usa la foto 1.
+  portada: "",   // opcional: foto de fondo distinta, ej. "fotos/portada.jpg". Si lo dejas vacío usa la foto 1.
   // Una frase por foto (24). Puedes cambiar los títulos y textos.
   caps: [
     ["El comienzo de todo","Cuando todo empezó."],["Nuestra primera sonrisa","Ahí supe que eras tú."],
@@ -115,10 +115,11 @@ const CONFIG = {
 
 const $ = id => document.getElementById(id);
 const exts = ["jpg","jpeg","png","webp","JPG","JPEG","PNG"];
-function foto(img, n){            // prueba varias extensiones: fotos/1.jpg, 1.jpeg, 1.png...
+const rutas = []; ["","fotos","Fotos"].forEach(d => exts.forEach(e => rutas.push((d ? d + "/" : "") + `%N%.${e}`)));
+function foto(img, n){            // prueba en la raíz, en fotos/ y en Fotos/, con varias extensiones
   let i = 0;
-  img.onerror = () => { i++; if (i < exts.length) img.src = `Fotos/${n}.${exts[i]}`; else img.replaceWith(ph(n)); };
-  img.src = `Fotos/${n}.${exts[0]}`;
+  img.onerror = () => { i++; if (i < rutas.length) img.src = rutas[i].replace("%N%", n); else img.replaceWith(ph(n)); };
+  img.src = rutas[0].replace("%N%", n);
 }
 function ph(n){ const d = document.createElement("div"); d.className="ph"; d.textContent = n; return d; }
 function thumb(n, alt){ const im = new Image(); im.alt = alt; im.loading="lazy"; foto(im, n); return im; }
@@ -135,7 +136,7 @@ $("anio").textContent = new Date(CONFIG.fechaInicio).getFullYear();
 const probe = new Image();
 probe.onload = () => $("hero").style.backgroundImage = `url(${probe.src})`;
 if (CONFIG.portada) { probe.src = CONFIG.portada; }
-else (function p(i){ probe.onerror = () => { if (++i < exts.length){ probe.src=`Fotos/1.${exts[i]}`; } }; probe.src = `Fotos/1.${exts[i]}`; })(0);
+else (function(i){ probe.onerror = () => { if (++i < rutas.length) probe.src = rutas[i].replace("%N%", 1); }; probe.src = rutas[0].replace("%N%", 1); })(0);
 
 // capítulos y galería
 const N = 24;
