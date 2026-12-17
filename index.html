@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Te amo mucho</title>
+<meta name="claude:search" content="Página romántica con estilo de serie, con portada, contador de tiempo juntos y 24 fotos como capítulos que se abren en pantalla completa. Parecida a una plataforma de series.">
+<style>
+:root{--bg:#1b0f20;--bg2:#2a1630;--rose:#e8566f;--gold:#e3b04b;--txt:#f6ece6;--mut:#b9a3b3;--font:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.5}
+.hero{position:relative;min-height:78vh;display:flex;align-items:flex-end;padding:24px 20px 36px;background:var(--bg2) center top/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 4%,rgba(27,15,32,.55) 55%,rgba(27,15,32,.2))}
+.hero>div{position:relative;max-width:640px}
+.tag{color:var(--gold);font-size:.85rem;margin-bottom:6px}
+h1{font-family:var(--font);font-size:clamp(2.6rem,10vw,4.6rem);line-height:1;color:var(--txt)}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:.9rem;color:var(--mut)}
+.meta b{color:#7fd48f}
+.desc{max-width:52ch;color:#e3d3cc}
+.btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:12px 22px;font-weight:600}
+.play{background:var(--txt);color:#1b0f20}
+.more{background:rgba(255,255,255,.16);color:var(--txt)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.count{display:flex;gap:18px;padding:18px 20px;background:var(--bg2);flex-wrap:wrap;align-items:baseline}
+.count p{color:var(--mut);font-size:.9rem}
+.count strong{font-family:var(--font);font-size:1.7rem;color:var(--rose)}
+.count span{margin-right:2px}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h2{font-family:var(--font);font-size:1.5rem;margin-bottom:14px}
+.ep{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;color:var(--txt);padding:10px;border-radius:8px;border-bottom:1px solid #3a2542}
+.ep:hover{background:var(--bg2)}
+.ep .n{font-size:1.3rem;color:var(--mut);width:30px;text-align:center}
+.ep img,.ph{width:128px;height:76px;object-fit:cover;border-radius:6px;flex:none;background:linear-gradient(135deg,#4a2750,#7a2f4f);display:flex;align-items:center;justify-content:center;font-family:var(--font);font-size:1.6rem;color:#ffffff90}
+.ep h3{font-size:1rem}
+.ep p{font-size:.85rem;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.grid img,.grid .ph{width:100%;height:auto;aspect-ratio:3/4;cursor:pointer;border-radius:6px;object-fit:cover}
+.lb{position:fixed;inset:0;background:rgba(10,5,12,.96);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:9;padding:14px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:78vh;border-radius:6px}
+.lb p{margin-top:12px;text-align:center;max-width:46ch}
+.lb .x,.lb .a{position:absolute;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:44px;height:44px;padding:0;font-size:1.3rem}
+.x{top:14px;right:14px}.pv{left:10px;top:50%}.nx{right:10px;top:50%}
+footer{text-align:center;color:var(--mut);padding:30px 16px;font-size:.9rem}
+@media(max-width:520px){.ep img,.ep .ph{width:96px;height:60px}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <div>
+    <p class="tag" id="tag"></p>
+    <h1 id="titulo"></h1>
+    <div class="meta"><b id="match"></b><span id="anio"></span><span>1 temporada</span><span>24 capítulos</span></div>
+    <p class="desc" id="desc"></p>
+    <div class="btns">
+      <button class="play" id="play">▶ Reproducir música</button>
+      <button class="more" id="ver">Ver los capítulos</button>
+    </div>
+  </div>
+</header>
+
+<section class="count" aria-label="Tiempo juntos">
+  <p>Juntos desde hace</p>
+  <p><strong id="d">0</strong><span> días</span> · <strong id="h">0</strong><span> h</span> · <strong id="m">0</strong><span> min</span> · <strong id="s">0</strong><span> s</span></p>
+</section>
+
+<main>
+  <h2 id="capsTitulo">Capítulos</h2>
+  <div id="eps"></div>
+  <h2 style="margin-top:36px">Más como esto</h2>
+  <div class="grid" id="grid"></div>
+</main>
+<footer id="foot"></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <button class="x a" id="cerrar" aria-label="Cerrar">✕</button>
+  <button class="pv a" id="prev" aria-label="Anterior">‹</button>
+  <button class="nx a" id="next" aria-label="Siguiente">›</button>
+  <img id="lbimg" alt="">
+  <p id="lbtxt"></p>
+</div>
+
+
+<div style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" aria-hidden="true"><div id="yt"></div></div>
+
+<script>
+/* ====== EDITA AQUÍ ====== */
+const CONFIG = {
+  etiqueta: "Serie original · Nuestra historia",
+  titulo: "Te amo mucho",
+  fechaInicio: "2023-09-14T00:00:00",   // desde cuándo están juntos (AAAA-MM-DDTHH:MM:SS)
+  descripcion: "Si el amor fuera una canción, tú serías mi melodía favorita. Aquí guardé 24 momentos para que nunca se me olvide cuánto te quiero.",
+  pie: "Hecho con amor, para ti.",
+  musica: "rtOvBOTyX00",   // ID del video de YouTube (lo que va después de youtu.be/). Déjalo "" para quitar la música.
+  portada: "",   // opcional: foto de fondo distinta, ej. "Fotos/portada.jpg". Si lo dejas vacío usa la foto 1.
+  // Una frase por foto (24). Puedes cambiar los títulos y textos.
+  caps: [
+    ["El comienzo de todo","Cuando todo empezó."],["Nuestra primera sonrisa","Ahí supe que eras tú."],
+    ["Un día cualquiera","Contigo ninguno es cualquiera."],["Sin planes","Los mejores momentos."],
+    ["Tu mirada","Me quedo ahí."],["Risas","Tu risa es mi canción."],
+    ["Juntos","Mi lugar favorito."],["Aventura","Contigo a donde sea."],
+    ["Abrazo","Mi casa eres tú."],["Recuerdo","Lo guardo para siempre."],
+    ["Complicidad","Nos entendemos sin hablar."],["Domingo","Quedarnos y ya."],
+    ["Viaje","Otro lugar, la misma felicidad."],["Locuras","Nunca nos aburrimos."],
+    ["Ternura","Cómo me cuidas."],["Celebrar","Brindo por ti."],
+    ["Atardecer","Y tú, lo más bonito."],["Foto favorita","Mi favorita de las dos."],
+    ["Pareja perfecta","A mi modo, perfecta."],["Cada día","Te elijo siempre."],
+    ["Promesa","Lo que viene, contigo."],["Gracias","Por tanto."],
+    ["Te extraño","Aun cuando estás cerca."],["Te amo","Y esto sigue…"]
+  ]
+};
+/* ========================= */
+
+const $ = id => document.getElementById(id);
+const exts = ["jpg","jpeg","png","webp","JPG","JPEG","PNG"];
+function foto(img, n){            // prueba varias extensiones: fotos/1.jpg, 1.jpeg, 1.png...
+  let i = 0;
+  img.onerror = () => { i++; if (i < exts.length) img.src = `Fotos/${n}.${exts[i]}`; else img.replaceWith(ph(n)); };
+  img.src = `Fotos/${n}.${exts[0]}`;
+}
+function ph(n){ const d = document.createElement("div"); d.className="ph"; d.textContent = n; return d; }
+function thumb(n, alt){ const im = new Image(); im.alt = alt; im.loading="lazy"; foto(im, n); return im; }
+
+$("tag").textContent = CONFIG.etiqueta;
+$("titulo").textContent = CONFIG.titulo;
+document.title = CONFIG.titulo;
+$("desc").textContent = CONFIG.descripcion;
+$("foot").textContent = CONFIG.pie;
+$("match").textContent = "100% de coincidencia";
+$("anio").textContent = new Date(CONFIG.fechaInicio).getFullYear();
+
+// portada: CONFIG.portada o, si está vacía, la foto 1
+const probe = new Image();
+probe.onload = () => $("hero").style.backgroundImage = `url(${probe.src})`;
+if (CONFIG.portada) { probe.src = CONFIG.portada; }
+else (function p(i){ probe.onerror = () => { if (++i < exts.length){ probe.src=`Fotos/1.${exts[i]}`; } }; probe.src = `Fotos/1.${exts[i]}`; })(0);
+
+// capítulos y galería
+const N = 24;
+for (let n = 1; n <= N; n++){
+  const [t, d] = CONFIG.caps[n-1] || ["Capítulo " + n, ""];
+  const b = document.createElement("button");
+  b.className = "ep";
+  b.innerHTML = `<span class="n">${n}</span>`;
+  b.appendChild(thumb(n, t));
+  b.insertAdjacentHTML("beforeend", `<span><h3></h3><p></p></span>`);
+  b.querySelector("h3").textContent = t;
+  b.querySelector("p").textContent = d;
+  b.onclick = () => abrir(n);
+  $("eps").appendChild(b);
+
+  const g = thumb(n, t); g.onclick = () => abrir(n);
+  $("grid").appendChild(g);
+}
+
+// visor
+let actual = 1;
+function abrir(n){
+  actual = n;
+  const [t, d] = CONFIG.caps[n-1] || ["Capítulo " + n, ""];
+  const im = $("lbimg"); im.alt = t; foto(im, n);
+  $("lbtxt").textContent = `${n}. ${t} — ${d}`;
+  $("lb").classList.add("on");
+}
+const ir = k => abrir(((actual - 1 + k + N) % N) + 1);
+$("prev").onclick = () => ir(-1);
+$("next").onclick = () => ir(1);
+$("cerrar").onclick = () => $("lb").classList.remove("on");
+document.addEventListener("keydown", e => {
+  if (!$("lb").classList.contains("on")) return;
+  if (e.key === "ArrowLeft") ir(-1);
+  if (e.key === "ArrowRight") ir(1);
+  if (e.key === "Escape") $("cerrar").click();
+});
+let x0 = null;
+$("lb").addEventListener("touchstart", e => x0 = e.touches[0].clientX);
+$("lb").addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) ir(dx < 0 ? 1 : -1); x0 = null; });
+
+// música (YouTube)
+let yt, listo = false, sonando = false;
+if (CONFIG.musica) {
+  const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(sc);
+  window.onYouTubeIframeAPIReady = () => {
+    yt = new YT.Player("yt", { height: "1", width: "1", videoId: CONFIG.musica,
+      playerVars: { loop: 1, playlist: CONFIG.musica, playsinline: 1 },
+      events: { onReady: () => listo = true } });
+  };
+} else { $("play").style.display = "none"; }
+$("play").onclick = () => {
+  if (!listo) { alert("La música está cargando, intenta de nuevo en unos segundos."); return; }
+  if (sonando) { yt.pauseVideo(); $("play").textContent = "▶ Reproducir música"; }
+  else { yt.playVideo(); $("play").textContent = "❚❚ Pausar música"; }
+  sonando = !sonando;
+};
+$("ver").onclick = () => $("capsTitulo").scrollIntoView({behavior:"smooth"});
+
+// contador
+const t0 = new Date(CONFIG.fechaInicio).getTime();
+function tick(){
+  let s = Math.max(0, Math.floor((Date.now() - t0) / 1000));
+  $("d").textContent = Math.floor(s / 86400).toLocaleString("es");
+  $("h").textContent = Math.floor(s % 86400 / 3600);
+  $("m").textContent = Math.floor(s % 3600 / 60);
+  $("s").textContent = s % 60;
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
